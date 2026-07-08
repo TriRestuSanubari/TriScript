@@ -6,57 +6,6 @@ Aplikasi ini menyediakan fitur pembelian produk secara online, sistem keranjang 
 
 ---
 
-# 📸 Tampilan Aplikasi
-
-> Tambahkan screenshot aplikasi di folder `/screenshots`
-
-```
-screenshots/
-│── home.png
-│── products.png
-│── cart.png
-│── checkout.png
-│── dashboard.png
-```
-
----
-
-# ✨ Fitur
-
-## 👤 User
-
-- Login
-- Register
-- Logout
-- Melihat Produk
-- Detail Produk
-- Pencarian Produk
-- Filter Kategori
-- Menambahkan Produk ke Keranjang
-- Update Jumlah Barang
-- Hapus Barang dari Keranjang
-- Checkout
-- Perhitungan Total Belanja
-- Pembayaran Tunai
-- Perhitungan Kembalian
-- Riwayat Transaksi
-- Detail Transaksi
-- Download Struk PDF
-
----
-
-## 👨‍💼 Admin
-
-- Dashboard
-- Statistik Penjualan
-- Grafik Penjualan
-- CRUD Produk
-- Kelola Stok Produk
-- Kelola Kategori Produk
-- Laporan Transaksi
-
----
-
 # 🛠 Tech Stack
 
 | Teknologi | Versi |
@@ -66,7 +15,7 @@ screenshots/
 | MySQL | 8.x |
 | Bootstrap | 5 |
 | JavaScript | ES6 |
-| DomPDF | 3.x |
+| DomPDF | 3.1 |
 
 ---
 
@@ -107,7 +56,7 @@ writable/
 ## 1. Clone Repository
 
 ```bash
-git clone https://github.com/USERNAME/triscript.git
+git clone https://github.com/TriRestuSanubari/triscript.git
 ```
 
 Masuk ke folder project
@@ -225,85 +174,12 @@ Email    : user@triscript.com
 Password : password
 ```
 
-> Sesuaikan apabila akun pada Seeder berbeda.
-
----
-
-# 🛒 Alur Pembelian
-
-```
-Login
-      ↓
-Melihat Produk
-      ↓
-Tambah ke Keranjang
-      ↓
-Checkout
-      ↓
-Input Data Pembeli
-      ↓
-Pembayaran Tunai
-      ↓
-Hitung Kembalian
-      ↓
-Simpan Transaksi
-      ↓
-Download Struk PDF
-```
-
----
-
 # 📦 Library yang Digunakan
 
 - CodeIgniter 4
 - DomPDF
 - Bootstrap
 - Session Library
-
----
-
-# 📄 Fitur CartManager
-
-Library `CartManager` digunakan untuk mengelola keranjang belanja.
-
-Fungsi yang tersedia:
-
-- Menambah barang
-- Menghapus barang
-- Update jumlah
-- Menghitung subtotal
-- Menghitung total
-- Mengosongkan keranjang
-
----
-
-# 📊 Dashboard Admin
-
-Dashboard menyediakan informasi seperti:
-
-- Total Produk
-- Total Transaksi
-- Pendapatan Hari Ini
-- Grafik Penjualan
-- Riwayat Transaksi Terbaru
-
----
-
-# 📑 Generate PDF
-
-Setelah transaksi berhasil, pengguna dapat mengunduh struk transaksi dalam format PDF menggunakan DomPDF.
-
----
-
-# 💾 Database
-
-Tabel utama:
-
-- users
-- products
-- categories
-- transactions
-- transaction_details
 
 ---
 
@@ -319,14 +195,10 @@ Tabel utama:
 
 # 👨‍💻 Developer
 
-**TriScript**
+**TriRestuSanubari**
 
 Mini E-Commerce & Kasir berbasis CodeIgniter 4.
 
 Dikembangkan sebagai proyek UAS Pemrograman Web.
 
 ---
-
-# 📜 License
-
-Project ini dibuat untuk keperluan pembelajaran dan pengembangan akademik.
