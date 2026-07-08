@@ -13,3 +13,13 @@
  *
  * @see: https://codeigniter.com/user_guide/extending/common.html
  */
+
+if (!function_exists('product_image')) {
+    function product_image(?string $image, string $class = 'w-24 h-24 object-cover rounded-lg mx-auto'): string
+    {
+        if ($image && preg_match('/^[a-zA-Z0-9._-]+$/', $image)) {
+            return '<img src="' . esc(base_url('uploads/products/' . $image), 'attr') . '" alt="Gambar produk" class="' . esc($class, 'attr') . '">';
+        }
+        return '<span aria-hidden="true">' . esc($image ?: '📦') . '</span>';
+    }
+}

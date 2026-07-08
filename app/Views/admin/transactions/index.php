@@ -1,0 +1,6 @@
+<div class="max-w-7xl mx-auto px-4 py-12">
+    <div class="flex justify-between mb-8"><h1 class="text-4xl font-black">Laporan Transaksi</h1><a href="<?= site_url('admin') ?>" class="neo-button bg-gray-200 px-4 py-2 rounded-lg">Dashboard</a></div>
+    <div class="bg-white neo-border rounded-xl overflow-x-auto"><table class="w-full"><thead class="bg-black text-white"><tr><th class="p-4 text-left">Invoice</th><th>User</th><th>Tanggal</th><th class="text-right">Total</th><th class="text-right">Bayar</th><th class="text-right">Kembali</th><th>Aksi</th></tr></thead><tbody>
+    <?php foreach ($transactions as $row): ?><tr class="border-b-2"><td class="p-4 font-bold"><?= esc($row['invoice_number']) ?></td><td class="text-center"><?= esc($row['user_name']) ?></td><td class="text-center"><?= date('d/m/Y H:i', strtotime($row['created_at'])) ?></td><td class="text-right"><?= number_format($row['total'], 0, ',', '.') ?></td><td class="text-right"><?= number_format($row['payment'], 0, ',', '.') ?></td><td class="text-right"><?= number_format($row['change_money'], 0, ',', '.') ?></td><td class="text-center"><a class="font-bold text-[#22C55E]" href="<?= site_url('transactions/' . $row['id']) ?>">Struk</a></td></tr><?php endforeach; ?>
+    </tbody></table></div>
+</div>

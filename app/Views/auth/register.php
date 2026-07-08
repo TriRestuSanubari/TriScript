@@ -9,11 +9,13 @@
             </div>
         <?php endif; ?>
         
-        <form action="/register/process" method="POST" id="registerForm">
+        <?php if(session('errors')): ?><div class="bg-red-100 neo-border rounded-lg p-3 mb-4 text-red-700"><?= esc(implode(' ', session('errors'))) ?></div><?php endif; ?>
+        <form action="<?= site_url('register/process') ?>" method="POST" id="registerForm">
+            <?= csrf_field() ?>
             <div class="space-y-4">
                 <div>
                     <label class="block font-bold mb-2">Username *</label>
-                    <input type="text" name="username" required 
+                    <input type="text" name="username" value="<?= esc(old('username')) ?>" required
                            class="neo-input w-full rounded-lg px-4 py-2 bg-white" 
                            placeholder="username_anda">
                     <p class="text-xs text-gray-500 mt-1">Minimal 3 karakter</p>
@@ -21,21 +23,21 @@
                 
                 <div>
                     <label class="block font-bold mb-2">Email *</label>
-                    <input type="email" name="email" required 
+                    <input type="email" name="email" value="<?= esc(old('email')) ?>" required
                            class="neo-input w-full rounded-lg px-4 py-2 bg-white" 
                            placeholder="email@example.com">
                 </div>
                 
                 <div>
                     <label class="block font-bold mb-2">Nama Lengkap</label>
-                    <input type="text" name="full_name" 
+                    <input type="text" name="full_name" value="<?= esc(old('full_name')) ?>"
                            class="neo-input w-full rounded-lg px-4 py-2 bg-white" 
                            placeholder="John Doe">
                 </div>
                 
                 <div>
                     <label class="block font-bold mb-2">No. Telepon</label>
-                    <input type="tel" name="phone" 
+                    <input type="tel" name="phone" value="<?= esc(old('phone')) ?>"
                            class="neo-input w-full rounded-lg px-4 py-2 bg-white" 
                            placeholder="08123456789">
                 </div>
@@ -73,7 +75,7 @@
         
         <div class="mt-6 text-center">
             <p class="text-gray-600">Sudah punya akun? 
-                <a href="/login" class="text-[#22C55E] font-bold hover:underline">Login di sini</a>
+                <a href="<?= site_url('login') ?>" class="text-[#22C55E] font-bold hover:underline">Login di sini</a>
             </p>
         </div>
     </div>

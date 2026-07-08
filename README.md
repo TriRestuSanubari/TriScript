@@ -1,69 +1,332 @@
-# CodeIgniter 4 Application Starter
+# 🛒 TriScript
 
-## What is CodeIgniter?
+TriScript adalah aplikasi **Mini E-Commerce & Kasir** berbasis **CodeIgniter 4** yang dikembangkan sebagai proyek UAS Mata Kuliah Pemrograman Web.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+Aplikasi ini menyediakan fitur pembelian produk secara online, sistem keranjang belanja, checkout, pencatatan transaksi, dashboard admin, hingga pencetakan struk PDF.
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+---
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+# 📸 Tampilan Aplikasi
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+> Tambahkan screenshot aplikasi di folder `/screenshots`
 
-## Installation & updates
+```
+screenshots/
+│── home.png
+│── products.png
+│── cart.png
+│── checkout.png
+│── dashboard.png
+```
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+---
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+# ✨ Fitur
 
-## Setup
+## 👤 User
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+- Login
+- Register
+- Logout
+- Melihat Produk
+- Detail Produk
+- Pencarian Produk
+- Filter Kategori
+- Menambahkan Produk ke Keranjang
+- Update Jumlah Barang
+- Hapus Barang dari Keranjang
+- Checkout
+- Perhitungan Total Belanja
+- Pembayaran Tunai
+- Perhitungan Kembalian
+- Riwayat Transaksi
+- Detail Transaksi
+- Download Struk PDF
 
-## Important Change with index.php
+---
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+## 👨‍💼 Admin
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+- Dashboard
+- Statistik Penjualan
+- Grafik Penjualan
+- CRUD Produk
+- Kelola Stok Produk
+- Kelola Kategori Produk
+- Laporan Transaksi
 
-**Please** read the user guide for a better explanation of how CI4 works!
+---
 
-## Repository Management
+# 🛠 Tech Stack
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+| Teknologi | Versi |
+|------------|--------|
+| PHP | 8.2+ |
+| CodeIgniter | 4.7 |
+| MySQL | 8.x |
+| Bootstrap | 5 |
+| JavaScript | ES6 |
+| DomPDF | 3.x |
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+---
 
-## Server Requirements
+# 📂 Struktur Folder
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+```
+app/
+│
+├── Controllers/
+│     ├── Admin/
+│     ├── Auth.php
+│     ├── Cart.php
+│     ├── Checkout.php
+│     ├── Home.php
+│     ├── Product.php
+│     └── Transactions.php
+│
+├── Models/
+│
+├── Libraries/
+│     └── CartManager.php
+│
+├── Views/
+│
+├── Database/
+│     ├── Migrations/
+│     └── Seeds/
+│
+public/
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+writable/
+```
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
+---
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+# 🚀 Cara Install
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+## 1. Clone Repository
+
+```bash
+git clone https://github.com/USERNAME/triscript.git
+```
+
+Masuk ke folder project
+
+```bash
+cd triscript
+```
+
+---
+
+## 2. Install Dependency
+
+```bash
+composer install
+```
+
+---
+
+## 3. Copy File Environment
+
+```bash
+cp env .env
+```
+
+atau
+
+```
+Copy env menjadi .env
+```
+
+---
+
+## 4. Atur Database
+
+Buka file
+
+```
+.env
+```
+
+ubah menjadi
+
+```ini
+database.default.hostname = localhost
+database.default.database = triscript
+database.default.username = root
+database.default.password =
+database.default.DBDriver = MySQLi
+```
+
+---
+
+## 5. Buat Database
+
+Buat database
+
+```
+triscript
+```
+
+menggunakan phpMyAdmin atau MySQL.
+
+---
+
+## 6. Jalankan Migration
+
+```bash
+php spark migrate
+```
+
+---
+
+## 7. Jalankan Seeder
+
+```bash
+php spark db:seed TriScriptSeeder
+```
+
+Seeder akan membuat:
+
+- User
+- Admin
+- Produk
+- Kategori
+
+---
+
+## 8. Jalankan Server
+
+```bash
+php spark serve
+```
+
+atau menggunakan XAMPP
+
+```
+http://localhost/triscript/public
+```
+
+---
+
+# 🔑 Akun Demo
+
+## Admin
+
+```
+Email    : admin@triscript.com
+Password : admin123
+```
+
+## User
+
+```
+Email    : user@triscript.com
+Password : password
+```
+
+> Sesuaikan apabila akun pada Seeder berbeda.
+
+---
+
+# 🛒 Alur Pembelian
+
+```
+Login
+      ↓
+Melihat Produk
+      ↓
+Tambah ke Keranjang
+      ↓
+Checkout
+      ↓
+Input Data Pembeli
+      ↓
+Pembayaran Tunai
+      ↓
+Hitung Kembalian
+      ↓
+Simpan Transaksi
+      ↓
+Download Struk PDF
+```
+
+---
+
+# 📦 Library yang Digunakan
+
+- CodeIgniter 4
+- DomPDF
+- Bootstrap
+- Session Library
+
+---
+
+# 📄 Fitur CartManager
+
+Library `CartManager` digunakan untuk mengelola keranjang belanja.
+
+Fungsi yang tersedia:
+
+- Menambah barang
+- Menghapus barang
+- Update jumlah
+- Menghitung subtotal
+- Menghitung total
+- Mengosongkan keranjang
+
+---
+
+# 📊 Dashboard Admin
+
+Dashboard menyediakan informasi seperti:
+
+- Total Produk
+- Total Transaksi
+- Pendapatan Hari Ini
+- Grafik Penjualan
+- Riwayat Transaksi Terbaru
+
+---
+
+# 📑 Generate PDF
+
+Setelah transaksi berhasil, pengguna dapat mengunduh struk transaksi dalam format PDF menggunakan DomPDF.
+
+---
+
+# 💾 Database
+
+Tabel utama:
+
+- users
+- products
+- categories
+- transactions
+- transaction_details
+
+---
+
+# 📌 Persyaratan Sistem
+
+- PHP 8.2+
+- Composer
+- MySQL
+- Apache / XAMPP
+- Browser Modern
+
+---
+
+# 👨‍💻 Developer
+
+**TriScript**
+
+Mini E-Commerce & Kasir berbasis CodeIgniter 4.
+
+Dikembangkan sebagai proyek UAS Pemrograman Web.
+
+---
+
+# 📜 License
+
+Project ini dibuat untuk keperluan pembelajaran dan pengembangan akademik.

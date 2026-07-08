@@ -2,72 +2,51 @@
 
 namespace App\Controllers;
 
+use App\Models\CategoryModel;
+use App\Models\ProductModel;
+
 class Product extends BaseController
 {
-    private $products = [];
-    
-    public function __construct()
-    {
-        $this->products = [
-            1 => ['id' => 1, 'name' => 'Burger Spesial', 'price' => 35000, 'description' => 'Burger dengan daging wagyu, keju leleh, dan saus spesial', 'image' => '🍔', 'category' => 'Makanan', 'stock' => 50],
-            2 => ['id' => 2, 'name' => 'Pizza Italia', 'price' => 85000, 'description' => 'Pizza dengan topping pepperoni, jamur, dan keju mozzarella', 'image' => '🍕', 'category' => 'Makanan', 'stock' => 30],
-            3 => ['id' => 3, 'name' => 'Es Kopi Susu', 'price' => 18000, 'description' => 'Kopi arabika dengan susu segar dan es batu', 'image' => '☕', 'category' => 'Minuman', 'stock' => 100],
-            4 => ['id' => 4, 'name' => 'Matcha Latte', 'price' => 22000, 'description' => 'Matcha premium dengan susu hangat', 'image' => '🍵', 'category' => 'Minuman', 'stock' => 75],
-            5 => ['id' => 5, 'name' => 'Kentang Goreng', 'price' => 15000, 'description' => 'Kentang goreng renyah dengan bumbu spesial', 'image' => '🍟', 'category' => 'Camilan', 'stock' => 200],
-            6 => ['id' => 6, 'name' => 'Roti Bakar', 'price' => 12000, 'description' => 'Roti bakar dengan coklat dan keju', 'image' => '🍞', 'category' => 'Roti', 'stock' => 60],
-            7 => ['id' => 7, 'name' => 'Nasi Goreng', 'price' => 28000, 'description' => 'Nasi goreng spesial dengan telur dan ayam', 'image' => '🍚', 'category' => 'Makanan', 'stock' => 40],
-            8 => ['id' => 8, 'name' => 'Jus Alpukat', 'price' => 16000, 'description' => 'Jus alpukat segar dengan susu kental manis', 'image' => '🥑', 'category' => 'Minuman', 'stock' => 45]
-        ];
-    }
-    
     public function index()
     {
-        $category = $this->request->getGet('category');
-        $search = $this->request->getGet('search');
-        
-        $products = $this->products;
-        
-        if ($category) {
-            $products = array_filter($products, function($product) use ($category) {
-                return $product['category'] == $category;
-            });
+        $category = trim((string) $this->request->getGet('category'));
+        $search = trim((string) $this->request->getGet('search'));
+        $model = model(ProductModel::class)->withCategory();
+
+        if ($category !== '') {
+            $model->where('categories.name', $category);
         }
-        
-        if ($search) {
-            $products = array_filter($products, function($product) use ($search) {
-                return stripos($product['name'], $search) !== false;
-            });
+        if ($search !== '') {
+            $model->groupStart()->like('products.name', $search)
+                ->orLike('products.description', $search)->groupEnd();
         }
-        
+
         $data = [
             'title' => 'Produk - TriScript',
-            'products' => $products,
-            'categories' => ['Makanan', 'Minuman', 'Camilan', 'Roti'],
+            'products' => $model->orderBy('products.created_at', 'DESC')->findAll(),
+            'categories' => array_column(model(CategoryModel::class)->orderBy('name')->findAll(), 'name'),
             'selectedCategory' => $category,
-            'search' => $search
+            'search' => $search,
         ];
-        
-        return view('layout/header', $data)
-             . view('layout/navbar')
-             . view('product/index', $data)
-             . view('layout/footer');
+        return view('layout/header', $data) . view('layout/navbar')
+            . view('product/index', $data) . view('layout/footer');
     }
-    
+
     public function detail($id)
-{
-    if (!isset($this->products[$id])) {
-        return redirect()->to('/products')->with('error', 'Produk tidak ditemukan');
-    }
-    
-    $data = [
-        'title' => $this->products[$id]['name'] . ' - TriScript',
-        'product' => $this->products[$id],
-        'products' => $this->products // 🔥 INI YANG KURANG
-    ];
-    
-    return view('layout/header', $data)
-         . view('layout/navbar')
-         . view('product/detail', $data)
-         . view('layout/footer');
+    {
+        $model = model(ProductModel::class);
+        $product = $model->findWithCategory((int) $id);
+        if (!$product) {
+            return redirect()->to('/products')->with('error', 'Produk tidak ditemukan');
+        }
+
+        $data = [
+            'title' => $product['name'] . ' - TriScript',
+            'product' => $product,
+            'products' => $model->withCategory()
+                ->where('products.category_id', $product['category_id'])->findAll(),
+        ];
+        return view('layout/header', $data) . view('layout/navbar')
+            . view('product/detail', $data) . view('layout/footer');
     }
 }

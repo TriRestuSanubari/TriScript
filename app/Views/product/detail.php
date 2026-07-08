@@ -9,7 +9,7 @@
         <!-- Product Image Section -->
         <div class="neo-border bg-white rounded-xl p-8 sticky top-24">
             <div class="text-center">
-                <div class="text-9xl mb-4"><?= $product['image'] ?></div>
+                <div class="text-9xl mb-4"><?= product_image($product['image'], 'w-full max-h-96 object-cover rounded-lg') ?></div>
                 <div class="mt-4 flex gap-2 justify-center">
                     <div class="w-16 h-16 bg-gray-100 neo-border rounded-lg flex items-center justify-center text-2xl">
                         <?= $product['image'] ?>
@@ -31,7 +31,7 @@
                     <div class="inline-block bg-[#22C55E] px-3 py-1 neo-border rounded-lg text-sm font-bold mb-3">
                         <?= $product['category'] ?>
                     </div>
-                    <h1 class="text-4xl font-black mb-2"><?= $product['name'] ?></h1>
+                    <h1 class="text-4xl font-black mb-2"><?= esc($product['name']) ?></h1>
                     <div class="text-3xl font-black text-[#22C55E] mb-4">
                         Rp <?= number_format($product['price'], 0, ',', '.') ?>
                     </div>
@@ -40,7 +40,7 @@
                 <div class="border-t-4 border-black pt-4 mb-4">
                     <h2 class="font-bold text-lg mb-2">Deskripsi Produk</h2>
                     <p class="text-gray-700 leading-relaxed">
-                        <?= $product['description'] ?>
+                        <?= esc($product['description']) ?>
                     </p>
                 </div>
                 
@@ -68,7 +68,8 @@
             
             <!-- Add to Cart Section -->
             <div class="bg-white neo-border rounded-xl p-6">
-                <form action="/cart/add" method="POST" id="addToCartForm">
+                <form action="<?= site_url('cart/add') ?>" method="POST" id="addToCartForm">
+                    <?= csrf_field() ?>
                     <input type="hidden" name="product_id" value="<?= $product['id'] ?>">
                     
                     <div class="flex items-center gap-4 mb-4">
@@ -133,9 +134,9 @@
             ?>
             <?php foreach($relatedProducts as $relProduct): ?>
                 <div class="product-card bg-white rounded-xl p-4">
-                    <a href="/product/<?= $relProduct['id'] ?>">
-                        <div class="text-5xl text-center mb-3"><?= $relProduct['image'] ?></div>
-                        <h3 class="font-bold text-center mb-2"><?= $relProduct['name'] ?></h3>
+                    <a href="<?= site_url('product/' . $relProduct['id']) ?>">
+                        <div class="text-5xl text-center mb-3"><?= product_image($relProduct['image']) ?></div>
+                        <h3 class="font-bold text-center mb-2"><?= esc($relProduct['name']) ?></h3>
                         <p class="text-center text-[#22C55E] font-bold">
                             Rp <?= number_format($relProduct['price'], 0, ',', '.') ?>
                         </p>

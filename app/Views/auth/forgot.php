@@ -17,11 +17,14 @@
             </div>
         <?php endif; ?>
         
-        <form action="/forgot/process" method="POST" id="forgotForm">
+        <?php if(session('errors')): ?><div class="bg-red-100 neo-border rounded-lg p-3 mb-4 text-red-700"><?= esc(implode(' ', session('errors'))) ?></div><?php endif; ?>
+        
+        <form action="<?= site_url('forgot/process') ?>" method="POST" id="forgotForm">
+            <?= csrf_field() ?>
             <div class="space-y-4">
                 <div>
                     <label class="block font-bold mb-2">Email Address *</label>
-                    <input type="email" name="email" required 
+                    <input type="email" name="email" value="<?= esc(old('email')) ?>" required
                            class="neo-input w-full rounded-lg px-4 py-2 bg-white" 
                            placeholder="email@example.com">
                 </div>
@@ -41,7 +44,7 @@
                 </button>
                 
                 <div class="text-center mt-4">
-                    <a href="/login" class="text-gray-600 hover:text-[#22C55E] font-bold">
+                    <a href="<?= site_url('login') ?>" class="text-gray-600 hover:text-[#22C55E] font-bold">
                         ← Kembali ke Login
                     </a>
                 </div>
@@ -50,11 +53,10 @@
         
         <!-- Demo Info -->
         <div class="mt-6 p-4 bg-gray-100 neo-border rounded-lg">
-            <p class="text-sm font-bold mb-2">📧 Demo Mode:</p>
+            <p class="text-sm font-bold mb-2">📧 informasi:</p>
             <p class="text-xs text-gray-600">
-                Email: user@triscript.com<br>
-                Password akan direset ke: "newpassword123"<br>
-                *Fitur ini demo, email tidak akan dikirim*
+                - Link reset password akan dikirim ke email yang terdaftar dan berlaku selama 1 jam.<br>
+                - Jika email tidak ditemukan di Inbox, silakan periksa folder Spam atau Promosi.
             </p>
         </div>
     </div>
@@ -76,7 +78,5 @@ document.getElementById('forgotForm').addEventListener('submit', function(e) {
         return false;
     }
     
-    // Demo alert
-    alert('Demo: Link reset password akan dikirim ke ' + email + '\nPassword akan direset ke: newpassword123');
 });
 </script>

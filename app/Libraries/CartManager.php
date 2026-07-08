@@ -137,6 +137,7 @@ class CartManager
                 $product = $products[$id];
                 $product['quantity'] = $item['quantity'];
                 $product['subtotal'] = $product['price'] * $item['quantity'];
+                $product['total'] = $product['subtotal'];
                 $cartItems[] = $product;
             }
         }

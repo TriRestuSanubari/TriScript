@@ -26,16 +26,16 @@
         <?php else: ?>
             <?php foreach($products as $product): ?>
                 <div class="product-card bg-white rounded-xl p-6">
-                    <a href="/product/<?= $product['id'] ?>">
-                        <div class="text-7xl mb-4 text-center"><?= $product['image'] ?></div>
-                        <h3 class="font-bold text-xl mb-2"><?= $product['name'] ?></h3>
-                        <p class="text-gray-600 mb-3"><?= $product['category'] ?></p>
+                    <a href="<?= site_url('product/' . $product['id']) ?>">
+                        <div class="text-7xl mb-4 text-center"><?= product_image($product['image']) ?></div>
+                        <h3 class="font-bold text-xl mb-2"><?= esc($product['name']) ?></h3>
+                        <p class="text-gray-600 mb-3"><?= esc($product['category']) ?></p>
                         <div class="text-2xl font-black text-[#22C55E] mb-4">
                             Rp <?= number_format($product['price'], 0, ',', '.') ?>
                         </div>
                     </a>
                     <div class="flex gap-2">
-                        <a href="/product/<?= $product['id'] ?>" class="neo-button bg-gray-200 text-black px-4 py-2 rounded-lg text-sm font-bold text-center flex-1 hover:bg-gray-300">
+                        <a href="<?= site_url('product/' . $product['id']) ?>" class="neo-button bg-gray-200 text-black px-4 py-2 rounded-lg text-sm font-bold text-center flex-1 hover:bg-gray-300">
                             Detail
                         </a>
                         <button onclick="addToCart(<?= $product['id'] ?>)" class="neo-button bg-[#F97316] text-black px-4 py-2 rounded-lg text-sm font-bold hover:bg-[#22C55E] flex-1">
@@ -54,8 +54,10 @@ function addToCart(productId) {
     formData.append('product_id', productId);
     formData.append('quantity', 1);
     
-    fetch('/cart/add', {
+    formData.append(document.querySelector('meta[name="csrf-name"]').content, document.querySelector('meta[name="csrf-hash"]').content);
+    fetch('<?= site_url('cart/add') ?>', {
         method: 'POST',
+        headers: {'X-Requested-With': 'XMLHttpRequest'},
         body: formData
     })
     .then(response => response.json())

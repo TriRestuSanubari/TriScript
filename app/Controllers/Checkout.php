@@ -2,346 +2,136 @@
 
 namespace App\Controllers;
 
-// Controller Checkout digunakan untuk proses checkout/pembayaran
+use App\Libraries\CartManager;
+use App\Models\ProductModel;
+use App\Models\TransactionDetailModel;
+use App\Models\TransactionModel;
+use App\Models\UserModel;
+use Throwable;
+
 class Checkout extends BaseController
 {
-    // Menyimpan data semua produk
-    private $products = [];
-    
-    // Constructor otomatis dijalankan saat controller dipanggil
+    private CartManager $cart;
+
     public function __construct()
     {
-        // Simulasi database produk
-        $this->products = [
-
-            // id produk => detail produk
-            1 => [
-                'id' => 1,
-                'name' => 'Burger Spesial',
-                'price' => 35000,
-                'stock' => 50
-            ],
-
-            2 => [
-                'id' => 2,
-                'name' => 'Pizza Italia',
-                'price' => 85000,
-                'stock' => 30
-            ],
-
-            3 => [
-                'id' => 3,
-                'name' => 'Es Kopi Susu',
-                'price' => 18000,
-                'stock' => 100
-            ],
-
-            4 => [
-                'id' => 4,
-                'name' => 'Matcha Latte',
-                'price' => 22000,
-                'stock' => 75
-            ],
-
-            5 => [
-                'id' => 5,
-                'name' => 'Kentang Goreng',
-                'price' => 15000,
-                'stock' => 200
-            ],
-
-            6 => [
-                'id' => 6,
-                'name' => 'Roti Bakar',
-                'price' => 12000,
-                'stock' => 60
-            ],
-
-            7 => [
-                'id' => 7,
-                'name' => 'Nasi Goreng',
-                'price' => 28000,
-                'stock' => 40
-            ],
-
-            8 => [
-                'id' => 8,
-                'name' => 'Jus Alpukat',
-                'price' => 16000,
-                'stock' => 45
-            ]
-        ];
+        $this->cart = new CartManager();
     }
-    
-    // Method untuk menampilkan halaman checkout
+
     public function index()
     {
-        // Cek apakah user sudah login
-        if (!session()->get('isLoggedIn')) {
-
-            // Kalau belum login, redirect ke halaman login
-            return redirect()->to('/login')
-                ->with('error', 'Silakan login terlebih dahulu');
+        $summary = $this->summary();
+        if (!$summary['items']) {
+            return redirect()->to('/cart')->with('error', 'Keranjang belanja kosong.');
         }
-        
-        // Ambil data cart dari session
-        // Kalau cart kosong, jadikan array kosong []
-        $cart = session()->get('cart') ?? [];
-
-        // Cek apakah cart kosong
-        if (empty($cart)) {
-
-            // Kalau kosong, kembali ke halaman cart
-            return redirect()->to('/cart')
-                ->with('error', 'Keranjang belanja kosong');
-        }
-        
-        // Menyimpan item yang akan ditampilkan
-        $cartItems = [];
-
-        // Variabel untuk total harga sebelum pajak
-        $subtotal = 0;
-        
-        // Loop semua item dalam cart
-        foreach ($cart as $id => $item) {
-
-            // Cek apakah produk tersedia
-            if (isset($this->products[$id])) {
-
-                // Ambil detail produk
-                $product = $this->products[$id];
-
-                // Tambahkan quantity/jumlah beli
-                $product['quantity'] = $item['quantity'];
-
-                // Hitung total per produk
-                // Rumus:
-                // harga × jumlah
-                $product['total'] =
-                    $product['price'] * $item['quantity'];
-
-                // Masukkan produk ke array cartItems
-                $cartItems[] = $product;
-
-                // Tambahkan total produk ke subtotal
-                $subtotal += $product['total'];
-            }
-        }
-        
-        // Hitung pajak 10%
-        // subtotal × 10%
-        $tax = $subtotal * 0.1;
-
-        // Hitung total akhir
-        // subtotal + pajak
-        $total = $subtotal + $tax;
-        
-        // Simpan total terakhir ke session
-        // Untuk digunakan di halaman success
-        session()->set('last_total', $total);
-        
-        // Data yang dikirim ke view
-        $data = [
-            'title' => 'Checkout - TriScript',
-            'cartItems' => $cartItems,
-            'subtotal' => $subtotal,
-            'tax' => $tax,
-            'total' => $total
-        ];
-        
-        // Tampilkan halaman checkout
-        return view('layout/header', $data)
-             . view('layout/navbar')
-             . view('checkout/index', $data)
-             . view('layout/footer');
+        $user = model(UserModel::class)->find((int) session('user_id'));
+        $data = ['title' => 'Checkout - TriScript', 'cartItems' => $summary['items'], 'user' => $user] + $summary;
+        return view('layout/header', $data) . view('layout/navbar')
+            . view('checkout/index', $data) . view('layout/footer');
     }
-    
-    // Method untuk memproses checkout
+
     public function process()
     {
-        // Cek apakah user sudah login
-        if (!session()->get('isLoggedIn')) {
-
-            // Return JSON gagal
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Silakan login terlebih dahulu'
+        if (!$this->validate([
+            'name' => 'required|min_length[3]|max_length[150]',
+            'email' => 'required|valid_email|max_length[191]',
+            'phone' => 'required|min_length[10]|max_length[20]',
+            'address' => 'required|min_length[10]|max_length[2000]',
+            'payment_method' => 'required|in_list[cash,transfer,cod,qris]',
+            'payment' => 'required|decimal|greater_than[0]',
+        ])) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'success' => false, 'message' => implode(' ', $this->validator->getErrors()),
             ]);
         }
-        
-        // Ambil cart dari session
-        $cart = session()->get('cart') ?? [];
 
-        // Cek apakah cart kosong
-        if (empty($cart)) {
-
-            // Return JSON gagal
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => 'Keranjang belanja kosong'
+        $summary = $this->summary();
+        if (!$summary['items']) {
+            return $this->response->setStatusCode(422)->setJSON(['success' => false, 'message' => 'Keranjang kosong.']);
+        }
+        $payment = (float) $this->request->getPost('payment');
+        if ($payment < $summary['total']) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'success' => false, 'message' => 'Uang bayar kurang Rp ' . number_format($summary['total'] - $payment, 0, ',', '.'),
             ]);
         }
-        
-        // Validasi stok sebelum checkout
-        foreach ($cart as $id => $item) {
 
-            // Cek apakah produk tersedia
-            if (isset($this->products[$id])) {
-
-                // Cek apakah quantity melebihi stok
-                if ($item['quantity'] >
-                    $this->products[$id]['stock']) {
-
-                    // Kalau stok kurang, tampilkan error
-                    return $this->response->setJSON([
-                        'success' => false,
-                        'message' =>
-                            "Stok {$this->products[$id]['name']} tidak mencukupi"
-                    ]);
+        $db = db_connect();
+        $db->transBegin();
+        try {
+            foreach ($summary['items'] as $item) {
+                $db->table('products')->where('id', $item['id'])
+                    ->where('stock >=', $item['quantity'])
+                    ->set('stock', 'stock - ' . (int) $item['quantity'], false)->update();
+                if ($db->affectedRows() !== 1) {
+                    throw new \RuntimeException("Stok {$item['name']} tidak mencukupi.");
                 }
             }
-        }
-        
-        // Memanggil service validation bawaan CI4
-        $validation = \Config\Services::validation();
 
-        // Aturan validasi form
-        $validation->setRules([
+            $invoice = 'TRIS-' . date('Ymd-His') . '-' . random_int(100, 999);
+            $transactionId = model(TransactionModel::class)->insert([
+                'invoice_number' => $invoice,
+                'user_id' => (int) session('user_id'),
+                'customer_name' => trim((string) $this->request->getPost('name')),
+                'customer_email' => strtolower((string) $this->request->getPost('email')),
+                'customer_phone' => trim((string) $this->request->getPost('phone')),
+                'customer_address' => trim((string) $this->request->getPost('address')),
+                'payment_method' => (string) $this->request->getPost('payment_method'),
+                'total' => $summary['total'],
+                'payment' => $payment,
+                'change_money' => $payment - $summary['total'],
+                'created_at' => date('Y-m-d H:i:s'),
+            ], true);
 
-            // Nama wajib diisi minimal 3 karakter
-            'name' => 'required|min_length[3]',
-
-            // Email wajib format email
-            'email' => 'required|valid_email',
-
-            // Nomor hp minimal 10 digit
-            'phone' => 'required|min_length[10]',
-
-            // Alamat minimal 10 karakter
-            'address' => 'required|min_length[10]',
-
-            // Metode pembayaran wajib dipilih
-            'payment_method' => 'required'
-        ]);
-        
-        // Jalankan validasi
-        if (!$validation->withRequest($this->request)->run()) {
-
-            // Kalau validasi gagal
-            return $this->response->setJSON([
-                'success' => false,
-
-                // Gabungkan semua pesan error
-                'message' =>
-                    implode(', ', $validation->getErrors())
-            ]);
-        }
-        
-        // Hitung subtotal lagi sebelum cart dihapus
-        $subtotal = 0;
-
-        // Loop semua item cart
-        foreach ($cart as $id => $item) {
-
-            // Cek produk tersedia
-            if (isset($this->products[$id])) {
-
-                // Hitung subtotal
-                // subtotal += harga × jumlah
-                $subtotal +=
-                    $this->products[$id]['price']
-                    * $item['quantity'];
+            $details = [];
+            foreach ($summary['items'] as $item) {
+                $details[] = [
+                    'transaction_id' => $transactionId,
+                    'product_id' => $item['id'],
+                    'product_name' => $item['name'],
+                    'quantity' => $item['quantity'],
+                    'price' => $item['price'],
+                    'subtotal' => $item['subtotal'],
+                ];
             }
+            model(TransactionDetailModel::class)->insertBatch($details);
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException('Transaksi tidak dapat disimpan.');
+            }
+            $db->transCommit();
+
+            $this->cart->clearCart();
+            session()->set('last_transaction_id', $transactionId);
+            return $this->response->setJSON([
+                'success' => true, 'message' => 'Pesanan berhasil diproses.',
+                'redirect' => site_url('checkout/success'),
+            ]);
+        } catch (Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Checkout gagal: {message}', ['message' => $e->getMessage()]);
+            return $this->response->setStatusCode(422)->setJSON(['success' => false, 'message' => $e->getMessage()]);
         }
-
-        // Hitung total + pajak
-        $total = $subtotal + ($subtotal * 0.1);
-        
-        // Simulasi penyimpanan data pesanan
-        $orderData = [
-
-            // Generate ID order random
-            'order_id' =>
-                'ORD' . date('Ymd') . rand(1000, 9999),
-
-            // Ambil data dari form input
-            'customer_name' =>
-                $this->request->getPost('name'),
-
-            'customer_email' =>
-                $this->request->getPost('email'),
-
-            'customer_phone' =>
-                $this->request->getPost('phone'),
-
-            'customer_address' =>
-                $this->request->getPost('address'),
-
-            'payment_method' =>
-                $this->request->getPost('payment_method'),
-
-            // Simpan item cart
-            'items' => $cart,
-
-            // Simpan subtotal
-            'subtotal' => $subtotal,
-
-            // Simpan pajak
-            'tax' => $subtotal * 0.1,
-
-            // Simpan total akhir
-            'total' => $total,
-
-            // Status pesanan
-            'status' => 'pending',
-
-            // Waktu pembuatan pesanan
-            'created_at' => date('Y-m-d H:i:s')
-        ];
-        
-        // Simpan order ke session
-        session()->set('last_order', $orderData);
-
-        // Simpan total terakhir
-        session()->set('last_total', $total);
-        
-        // Hapus cart setelah checkout berhasil
-        session()->remove('cart');
-        
-        // Return response sukses
-        return $this->response->setJSON([
-            'success' => true,
-            'message' => 'Pesanan berhasil diproses',
-
-            // Kirim ID order
-            'order_id' => $orderData['order_id']
-        ]);
     }
-    
-    // Method halaman sukses checkout
+
     public function success()
     {
-        // Cek apakah ada order terakhir
-        if (!session()->get('last_total')) {
-
-            // Kalau tidak ada, redirect ke home
-            return redirect()->to('/')
-                ->with('error',
-                    'Tidak ada pesanan yang diproses');
+        $id = (int) session('last_transaction_id');
+        $transaction = model(TransactionModel::class)->findWithDetails($id);
+        if (!$transaction || (int) $transaction['user_id'] !== (int) session('user_id')) {
+            return redirect()->to('/transactions')->with('error', 'Transaksi tidak ditemukan.');
         }
-        
-        // Data untuk view success
-        $data = [
-            'title' => 'Pesanan Berhasil - TriScript',
+        $data = ['title' => 'Pesanan Berhasil - TriScript', 'order' => $transaction];
+        return view('layout/header', $data) . view('layout/navbar')
+            . view('checkout/success', $data) . view('layout/footer');
+    }
 
-            // Ambil data order terakhir
-            'order' => session()->get('last_order')
-        ];
-        
-        // Tampilkan halaman sukses
-        return view('layout/header', $data)
-             . view('layout/navbar')
-             . view('checkout/success', $data)
-             . view('layout/footer');
+    private function summary(): array
+    {
+        $cart = $this->cart->getCart();
+        if (!$cart) {
+            return ['items' => [], 'subtotal' => 0, 'tax' => 0, 'total' => 0, 'total_items' => 0];
+        }
+        $products = array_column(model(ProductModel::class)->whereIn('id', array_keys($cart))->findAll(), null, 'id');
+        return $this->cart->getCartSummary($products);
     }
 }

@@ -5,7 +5,7 @@
         <div class="text-center py-12">
             <div class="text-6xl mb-4">🛒</div>
             <p class="text-xl text-gray-600 mb-4">Keranjang belanja masih kosong</p>
-            <a href="/products" class="neo-button inline-block bg-[#22C55E] text-black px-8 py-3 rounded-lg font-bold">
+            <a href="<?= site_url('products') ?>" class="neo-button inline-block bg-[#22C55E] text-black px-8 py-3 rounded-lg font-bold">
                 Mulai Belanja
             </a>
         </div>
@@ -17,7 +17,7 @@
                     <div class="cart-item p-6">
                         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                             <div class="flex items-center gap-4 flex-1">
-                                <div class="text-4xl"><?= $item['image'] ?></div>
+                                <div class="text-4xl"><?= product_image($item['image'], 'w-16 h-16 object-cover rounded-lg') ?></div>
                                 <div>
                                     <h3 class="font-bold text-xl"><?= $item['name'] ?></h3>
                                     <p class="text-gray-600">Rp <?= number_format($item['price'], 0, ',', '.') ?></p>
@@ -25,7 +25,8 @@
                             </div>
                             
                             <div class="flex items-center gap-4">
-                                <form action="/cart/update" method="POST" class="flex items-center gap-2">
+                                <form action="<?= site_url('cart/update') ?>" method="POST" class="flex items-center gap-2">
+                                    <?= csrf_field() ?>
                                     <input type="hidden" name="product_id" value="<?= $item['id'] ?>">
                                     <button type="button" onclick="updateQuantity(this, -1)" class="neo-button w-8 h-8 flex items-center justify-center bg-gray-200 rounded-lg font-bold">-</button>
                                     <input type="number" name="quantity" value="<?= $item['quantity'] ?>" min="1" class="w-16 text-center neo-input rounded-lg py-1" onchange="this.form.submit()">
@@ -36,7 +37,8 @@
                                     <p class="font-bold text-lg">Rp <?= number_format($item['total'], 0, ',', '.') ?></p>
                                 </div>
                                 
-                                <form action="/cart/remove" method="POST">
+                                <form action="<?= site_url('cart/remove') ?>" method="POST">
+                                    <?= csrf_field() ?>
                                     <input type="hidden" name="product_id" value="<?= $item['id'] ?>">
                                     <button type="submit" class="text-red-600 font-bold hover:text-red-800">Hapus</button>
                                 </form>
@@ -63,7 +65,7 @@
                     </div>
                     
                     <div class="mt-6">
-                        <a href="/checkout" class="neo-button block text-center bg-[#22C55E] text-black px-6 py-3 rounded-lg font-bold text-lg hover:bg-[#F97316] transition-colors">
+                        <a href="<?= site_url('checkout') ?>" class="neo-button block text-center bg-[#22C55E] text-black px-6 py-3 rounded-lg font-bold text-lg hover:bg-[#F97316] transition-colors">
                             Lanjut ke Pembayaran →
                         </a>
                     </div>
